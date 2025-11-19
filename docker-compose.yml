@@ -1,0 +1,34 @@
+services:
+  mongo:
+    image: mongo:6
+    container_name: notebook-mongo
+    restart: always
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  backened:
+    build:
+      context: ./backened
+      dockerfile: Dockerfile
+    container_name: notebook-backend
+    restart: always
+    ports:
+      - "5000:5000"
+    depends_on:
+      - mongo
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: notebook-frontend
+    restart: always
+    ports:
+      - "3000:80"
+    depends_on:
+      - backened
+
+volumes:
+  mongo_data:
